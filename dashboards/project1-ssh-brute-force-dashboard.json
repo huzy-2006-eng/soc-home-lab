@@ -1,0 +1,272 @@
+{
+  "dataSources": {
+    "ds_zTHjXwtB": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=\"wazuh-alerts\" agent.name=\"linux\" rule.id=\"5760\"\r\n| stats count as failures values(data.dstuser) as targeted_users min(_time) as first_seen max(_time) as last_seen by data.srcip\r\n| eval first_seen=strftime(first_seen, \"%Y-%m-%d %H:%M:%S\"), last_seen=strftime(last_seen, \"%Y-%m-%d %H:%M:%S\")\r\n| sort - failures",
+        "queryParameters": {
+          "earliest": "0",
+          "sampleRatio": 1
+        }
+      },
+      "name": "Failed Login Sources search"
+    },
+    "ds_QlNm8rY2": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=\"wazuh-alerts\" agent.name=\"linux\" rule.id=\"5760\"\r\n| bin _time span=2m\r\n| stats count as failed_attempts values(data.dstuser) as targeted_users by _time data.srcip agent.name\r\n| where failed_attempts >= 3\r\n| sort - _time",
+        "queryParameters": {
+          "earliest": "0",
+          "sampleRatio": 1
+        }
+      },
+      "name": "SSH Brute Force Alerts search"
+    },
+    "ds_XLxmX66v": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=\"wazuh-alerts\"\nrule.groups{}=\"authentication_failed\"\n| stats count by data.srcip\n| sort - count",
+        "queryParameters": {
+          "earliest": "-24h@h",
+          "latest": "now",
+          "sampleRatio": 1
+        }
+      },
+      "name": "Top Source IPs search"
+    },
+    "ds_sEohbZXd": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=\"wazuh-alerts\"\nrule.groups{}=\"authentication_failed\"\n| stats dc(data.srcip) as unique_sources",
+        "queryParameters": {
+          "earliest": "0",
+          "sampleRatio": 1
+        }
+      },
+      "name": "Unique Source IPs search"
+    },
+    "ds_9l1oEvGO": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=\"wazuh-alerts\"\nrule.groups{}=\"authentication_failed\"\n| stats count",
+        "queryParameters": {
+          "earliest": "-24h@h",
+          "latest": "now",
+          "sampleRatio": 1
+        }
+      },
+      "name": "Total Authentication Failures search"
+    },
+    "ds_XgDZuk5u": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=\"wazuh-alerts\"\nrule.groups{}=\"authentication_failed\"\n| timechart span=5m count",
+        "queryParameters": {
+          "earliest": "0",
+          "sampleRatio": 1
+        }
+      },
+      "name": "Authentication Failures Over Time - Table search"
+    }
+  },
+  "visualizations": {
+    "viz_JVdObwyp": {
+      "type": "splunk.pie",
+      "options": {},
+      "dataSources": {
+        "primary": "ds_zTHjXwtB"
+      },
+      "title": "Failed Login Sources",
+      "context": {},
+      "containerOptions": {},
+      "showProgressBar": true,
+      "showLastUpdated": false
+    },
+    "viz_Ee8F7Vpi": {
+      "type": "splunk.bar",
+      "options": {},
+      "dataSources": {
+        "primary": "ds_QlNm8rY2"
+      },
+      "title": "SSH Brute Force Alerts",
+      "context": {},
+      "containerOptions": {},
+      "showProgressBar": true,
+      "showLastUpdated": false
+    },
+    "viz_0p8vvrZq": {
+      "type": "splunk.bar",
+      "options": {},
+      "dataSources": {
+        "primary": "ds_XLxmX66v"
+      },
+      "title": "Top Source IPs",
+      "context": {},
+      "containerOptions": {},
+      "showProgressBar": true,
+      "showLastUpdated": false
+    },
+    "viz_yqKUfp6s": {
+      "type": "splunk.singlevalue",
+      "options": {},
+      "dataSources": {
+        "primary": "ds_sEohbZXd"
+      },
+      "title": "Unique Source IPs",
+      "context": {},
+      "containerOptions": {},
+      "showProgressBar": true,
+      "showLastUpdated": false
+    },
+    "viz_lnjO72hK": {
+      "type": "splunk.markergauge",
+      "options": {},
+      "dataSources": {
+        "primary": "ds_9l1oEvGO"
+      },
+      "title": "Total Authentication Failures",
+      "context": {},
+      "containerOptions": {},
+      "showProgressBar": true,
+      "showLastUpdated": false
+    },
+    "viz_YHK4mUgV": {
+      "type": "splunk.line",
+      "options": {},
+      "dataSources": {
+        "primary": "ds_XgDZuk5u"
+      },
+      "title": "Authentication Failures Over Time",
+      "context": {},
+      "containerOptions": {},
+      "showProgressBar": true,
+      "showLastUpdated": false
+    }
+  },
+  "applicationProperties": {
+    "hideEdit": false,
+    "hideExport": false
+  },
+  "inputs": {
+    "input_global_trp": {
+      "type": "input.timerange",
+      "options": {
+        "token": "global_time",
+        "defaultValue": "-24h@h,now"
+      },
+      "title": "Global Time Range"
+    }
+  },
+  "layout": {
+    "options": {},
+    "globalInputs": [
+      "input_global_trp"
+    ],
+    "tabs": {
+      "items": [
+        {
+          "layoutId": "layout_1",
+          "label": "New tab"
+        }
+      ]
+    },
+    "layoutDefinitions": {
+      "layout_1": {
+        "type": "grid",
+        "structure": [
+          {
+            "item": "viz_YHK4mUgV",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 0,
+              "w": 1440,
+              "h": 250
+            }
+          },
+          {
+            "item": "viz_lnjO72hK",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 250,
+              "w": 1440,
+              "h": 300
+            }
+          },
+          {
+            "item": "viz_yqKUfp6s",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 550,
+              "w": 1440,
+              "h": 300
+            }
+          },
+          {
+            "item": "viz_0p8vvrZq",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 850,
+              "w": 1440,
+              "h": 300
+            }
+          },
+          {
+            "item": "viz_Ee8F7Vpi",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 1150,
+              "w": 1440,
+              "h": 300
+            }
+          },
+          {
+            "item": "viz_JVdObwyp",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 1450,
+              "w": 1440,
+              "h": 300
+            }
+          }
+        ],
+        "options": {
+          "width": 1440,
+          "height": 960
+        }
+      }
+    }
+  },
+  "title": "SOC Project 1 - SSH Brute Force Detection",
+  "description": "Monitoring SSH authentication failures and brute-force alerts using Wazuh and Splunk.",
+  "defaults": {
+    "dataSources": {
+      "ds.search": {
+        "options": {
+          "queryParameters": {
+            "latest": "$global_time.latest$",
+            "earliest": "$global_time.earliest$"
+          }
+        }
+      },
+      "ds.spl2": {
+        "options": {
+          "queryParameters": {
+            "latest": "$global_time.latest$",
+            "earliest": "$global_time.earliest$"
+          }
+        }
+      }
+    },
+    "visualizations": {
+      "global": {
+        "showProgressBar": true
+      }
+    }
+  }
+}

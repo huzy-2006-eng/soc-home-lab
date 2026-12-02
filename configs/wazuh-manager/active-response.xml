@@ -1,0 +1,26 @@
+<!--
+  Wazuh manager (10.77.0.20) - appended to /var/ossec/etc/ossec.conf
+  Wazuh merges multiple <ossec_config> sections, so this block is added at the
+  end of the file instead of editing the default section.
+
+  - white_list: the analyst workstation (10.77.0.1) can never be blocked,
+    so a detection test cannot lock the analyst out of the lab.
+  - active-response: when rule 5763 (sshd brute force: 8 failures in 120 s from
+    the same source IP) fires, the agent that reported it runs firewall-drop
+    against the source IP and removes the block after 60 seconds.
+  - The firewall-drop <command> definition is included in Wazuh's default
+    ossec.conf and was verified to exist before enabling this block.
+-->
+<ossec_config>
+  <global>
+    <white_list>10.77.0.1</white_list>
+  </global>
+
+  <active-response>
+    <disabled>no</disabled>
+    <command>firewall-drop</command>
+    <location>local</location>
+    <rules_id>5763</rules_id>
+    <timeout>60</timeout>
+  </active-response>
+</ossec_config>

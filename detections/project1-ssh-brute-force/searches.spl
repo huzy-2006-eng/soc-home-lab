@@ -1,0 +1,35 @@
+``` Project 1 - SSH Brute Force Detection (MITRE ATT&CK T1110) ```
+``` Index: wazuh-alerts | Source: Wazuh alerts.json via Universal Forwarder ```
+
+``` 1. Splunk correlation: 3+ failed SSH logins from one source IP within 2 minutes ```
+``` Counts only rule 5760 (sshd: authentication failed) so one failure is not ```
+``` counted again by related rules 5503 (PAM) and 2502 (syslog). ```
+index="wazuh-alerts" agent.name="linux" rule.id="5760"
+| bin _time span=2m
+| stats count as failed_attempts values(data.dstuser) as targeted_users by _time data.srcip agent.name
+| where failed_attempts >= 3
+| sort - _time
+
+``` 2. Failed login sources: failures, users tried, first and last seen per source IP ```
+index="wazuh-alerts" agent.name="linux" rule.id="5760"
+| stats count as failures values(data.dstuser) as targeted_users min(_time) as first_seen max(_time) as last_seen by data.srcip
+| eval first_seen=strftime(first_seen, "%Y-%m-%d %H:%M:%S"), last_seen=strftime(last_seen, "%Y-%m-%d %H:%M:%S")
+| sort - failures
+
+``` 3. Wazuh built-in brute-force alerts (rule 5763) and Active Response events ```
+index="wazuh-alerts" agent.name="linux" (rule.id="5763" OR rule.groups{}="active_response")
+| table _time agent.name data.srcip rule.id rule.description rule.level
+| sort - _time
+
+``` 4. Authentication failures over time ```
+index="wazuh-alerts" rule.groups{}="authentication_failed"
+| timechart span=5m count
+
+``` 5. Tuning check: which collector produced each alert (auth.log vs journald) ```
+index="wazuh-alerts" agent.name="linux" rule.groups{}="authentication_failed"
+| stats count by location
+
+``` 6. Endpoint activity without Security Configuration Assessment (CIS) noise ```
+index="wazuh-alerts" agent.name="linux" NOT rule.groups{}="sca"
+| stats count by rule.id rule.description
+| sort - count

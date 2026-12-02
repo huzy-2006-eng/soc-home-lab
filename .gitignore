@@ -1,0 +1,12 @@
+# Never publish keys, passwords or certificates from the lab
+client.keys
+authd.pass
+*.pem
+*.key
+*.License
+passwd
+
+# OS clutter
+Thumbs.db
+desktop.ini
+.DS_Store
