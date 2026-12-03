@@ -65,6 +65,8 @@ Splunk dashboard (export: [`dashboards/project1-ssh-brute-force-dashboard.json`]
 - Top source IPs and failed-login sources
 - Splunk correlation hits (3+ failures in 2 minutes)
 
+> **Note on `192.0.2.50`:** the dashboard also shows 2 failures from `192.0.2.50`. This is a simulated source IP from a test log entry, not a real lab host. It belongs to the RFC 5737 documentation range (192.0.2.0/24), which is reserved for examples and never assigned to real machines. All real lab traffic uses 10.77.0.0/24.
+
 ## 5. False positives & tuning
 
 | # | Finding | Impact | Decision |
