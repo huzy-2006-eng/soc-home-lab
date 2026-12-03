@@ -62,7 +62,7 @@ Configuration files: [`configs/`](configs)
 | [`splunk/props.conf`](configs/splunk/props.conf) | Splunk VM – prevents duplicate fields |
 | [`wazuh-manager/active-response.xml`](configs/wazuh-manager/active-response.xml) | Wazuh manager – automated block + whitelist |
 | [`wazuh-agent-windows/eventchannels.xml`](configs/wazuh-agent-windows/eventchannels.xml) | Windows agent – Sysmon + PowerShell channels |
-| [`wazuh-agent-linux/authlog-tuning.xml`](configs/wazuh-agent-linux/authlog-tuning.xml) | Linux agent – duplicate-source fix |
+| [`wazuh-agent-linux/authlog-tuning.xml`](configs/wazuh-agent-linux/authlog-tuning.xml) | Linux agent – planned duplicate-source fix |
 
 ## Detection projects
 
@@ -75,7 +75,7 @@ Configuration files: [`configs/`](configs)
 ### Project 1 highlights
 
 - Two detection layers: Wazuh rule 5763 (8 failures / 120 s → automated `firewall-drop`) and a Splunk correlation search (3 failures / 2 min → analyst early warning)
-- Found and fixed duplicate log collection that silently halved the brute-force threshold
+- Found duplicate log collection that silently halved the brute-force threshold (fix planned: keep a single log source)
 - Splunk Dashboard Studio dashboard: [JSON export](dashboards/project1-ssh-brute-force-dashboard.json) · [PDF](dashboards/project1-ssh-brute-force-dashboard.pdf)
 
 ## Repository layout

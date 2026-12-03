@@ -2,7 +2,8 @@
   Linux endpoint (10.77.0.40) - /var/ossec/etc/ossec.conf
   Tuning: the agent collected SSH events from BOTH /var/log/auth.log and
   journald, so every authentication failure produced two identical alerts.
-  The auth.log source is commented out; journald remains the single source.
+  PLANNED change (not yet applied): comment out the auth.log source below so
+  journald remains the single source.
 -->
 <!--
 <localfile>
